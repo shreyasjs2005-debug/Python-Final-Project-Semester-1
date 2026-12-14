@@ -190,7 +190,7 @@ class BookingHandler(BaseHTTPRequestHandler):
                                       "available_seats": len(set(option.cabin_seats()) - occupied),
                                       "can_book_party": len(set(option.cabin_seats()) - occupied) >= seated_count,
                                       "party_total": option.base_fare * seated_count + (option.base_fare // 10) * counts["infants"]})
-                    result.append({**flight.to_dict(), "available_seats": 48 - len(occupied), "fares": fares,
+                    result.append({**flight.to_dict(), "available_seats": len(SEATS) - len(occupied), "fares": fares,
                                    "departure_at": flight.departure_moment().isoformat(),
                                    "arrival_at": flight.arrival_moment().isoformat(),
                                    "duration_minutes": int((flight.arrival_moment()-flight.departure_moment()).total_seconds() // 60)})

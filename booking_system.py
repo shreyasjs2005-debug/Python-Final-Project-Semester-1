@@ -13,6 +13,7 @@ from payments import Payment
 class AirlineBookingSystem:
     """One local user/process at a time; this is an educational simulation."""
 
+    # Set up this object and load its starting data.
     def __init__(self, data_path, ticket_directory):
         # Single underscore: protected-style internal helpers (Python convention).
         self._store = BookingStore(data_path)
@@ -61,11 +62,13 @@ class AirlineBookingSystem:
             raise StorageError("Saved bookings are invalid; original file preserved. "
                                + str(error)) from error
 
+    # Provide a copy of the booking collection for other code to read.
     @property
     def bookings(self):
         """Read a copy; callers cannot add/remove our actual saved bookings."""
         return dict(self.__bookings)
 
+    # Find matching flights that have not departed and sort them by time.
     def search(self, origin, destination, travel_date):
         origin, destination = origin.strip().upper(), destination.strip().upper()
         if origin not in AIRPORTS or destination not in AIRPORTS:
@@ -73,15 +76,18 @@ class AirlineBookingSystem:
         if origin == destination:
             raise ValueError("Departure and destination must be different.")
         return sorted([flight for flight in flights_on(travel_date)
-                       if flight.origin == origin and flight.destination == destination],
+                       if flight.origin == origin and flight.destination == destination
+                       and not flight.has_departed()],
                       key=lambda flight: flight.departure)
 
+    # Collect all seats already reserved on this dated flight.
     def occupied_seats(self, flight_id):
         return {seat for booking in self.__bookings.values()
                 if booking.status == "CONFIRMED" for leg in booking.legs()
                 if leg["flight"]["flight_id"] == flight_id
                 for seat in leg.get("seats", [leg["seat"]])}
 
+    # Check that the return route and departure time fit the outbound trip.
     @staticmethod
     def validate_return(outbound, inbound):
         if (inbound.origin, inbound.destination) != (outbound.destination, outbound.origin):
@@ -89,6 +95,7 @@ class AirlineBookingSystem:
         if inbound.departure_moment() < outbound.arrival_moment():
             raise ValueError("Return departure must be after outbound arrival.")
 
+    # Find outbound and return flights for the requested journey.
     def search_journey(self, origin, destination, travel_date, return_date=None):
         outbound = self.search(origin, destination, travel_date)
         inbound = self.search(destination, origin, return_date) if return_date else []
@@ -101,7 +108,9 @@ class AirlineBookingSystem:
                 raise ValueError("No return departure is available after outbound arrival. Choose a later date.")
         return outbound, inbound
 
+    # Check the selected seat and calculate a one-passenger flight price.
     def quote(self, flight, seat, baggage_kg):
+        flight.check_not_departed()
         seat = seat.strip().upper()
         seat_fee = flight.seat_fee(seat)
         if type(baggage_kg) is not int or baggage_kg not in BAGGAGE_PRICES:
@@ -113,6 +122,7 @@ class AirlineBookingSystem:
                 "baggage_fee": baggage_fee,
                 "total": flight.base_fare + seat_fee + baggage_fee}
 
+    # Add the outbound and return prices into one journey total.
     def quote_journey(self, flight, seat, baggage_kg, return_flight=None, return_seat=None):
         if (return_flight is None) != (return_seat is None):
             raise ValueError("Choose both a return flight and a return seat.")
@@ -125,6 +135,7 @@ class AirlineBookingSystem:
         return {**{key: sum(leg[key] for leg in legs)
                    for key in ("base_fare", "seat_fee", "baggage_fee", "total")}, "legs": legs}
 
+    # Validate and save a one-passenger reservation.
     def reserve(self, flight, passenger, seat, baggage_kg, return_flight=None, return_seat=None, payment=None):
         passenger = " ".join(passenger.split())
         if not 2 <= len(passenger) <= 80 or not any(c.isalpha() for c in passenger):
@@ -150,10 +161,14 @@ class AirlineBookingSystem:
         self._commit(updated)
         return booking
 
+    # Validate every passenger and seat and calculate the group price.
     def quote_party(self, flight, passengers, baggage_kg, return_flight=None, require_names=False):
         """Price every traveller and check every seat before changing any data."""
         if type(baggage_kg) is not int or baggage_kg not in BAGGAGE_PRICES:
             raise ValueError("Choose 0, 15 or 25 kg of additional baggage.")
+        flight.check_not_departed()
+        if return_flight:
+            return_flight.check_not_departed()
         party = TravelParty(passengers)
         party.validate(flight, return_flight, require_names=require_names)
         if return_flight:
@@ -168,6 +183,7 @@ class AirlineBookingSystem:
                    for key in ("base_fare", "seat_fee", "baggage_fee", "total")},
                 "legs": legs, "passenger_counts": party.counts()}
 
+    # Validate and save all passengers and flights as one booking.
     def reserve_party(self, flight, passengers, baggage_kg, return_flight=None, payment=None):
         """Reserve the complete group and both legs with one atomic JSON save."""
         for selected in [flight] + ([return_flight] if return_flight else []):
@@ -192,32 +208,42 @@ class AirlineBookingSystem:
         self._commit(updated)
         return booking
 
+    # Find a saved booking using its reference.
     def find(self, reference):
         reference = reference.strip().upper()
         if reference not in self.__bookings:
             raise ValueError("Booking reference not found.")
         return self.__bookings[reference]
 
+    # Allow cancellation before departure, save it and release the seats.
     def cancel(self, reference):
         booking = self.find(reference)
+        if booking.status == "CANCELLED":
+            raise ValueError("This booking is already cancelled.")
+        if any(Flight(**leg["flight"]).has_departed() for leg in booking.legs()):
+            raise ValueError("Bookings cannot be cancelled once the first flight has departed.")
         updated = dict(self.__bookings)
         updated[booking.reference] = booking.cancelled_copy()
         self._commit(updated)
         return updated[booking.reference]
 
+    # Save the new bookings before replacing the data held in memory.
     def _commit(self, updated):
         # Update memory only after persistence succeeds.
         self._store.save([booking.to_dict() for booking in updated.values()])
         self.__bookings = updated
 
+    # Build the text version of a saved booking receipt.
     def ticket_text(self, reference):
         from receipt import TicketReceipt
         return TicketReceipt(self.find(reference)).text()
 
+    # Build the PDF version of a saved booking receipt.
     def ticket_pdf(self, reference):
         from receipt_pdf import ReceiptPdf
         return ReceiptPdf(self.find(reference)).render()
 
+    # Write the text and PDF receipts into the local ticket folder.
     def export_ticket(self, reference):
         booking = self.find(reference)
         self._ticket_directory.mkdir(parents=True, exist_ok=True)

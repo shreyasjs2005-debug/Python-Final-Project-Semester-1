@@ -107,7 +107,7 @@ class PdfDocument:
             draw_row(row)
         self.y+=12
 
-    def bytes(self):
+    def to_bytes(self):
         logo=Path(__file__).parent/'static/assets/skyair-binus-logo-print.jpg'
         objects=[b'', b'', b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
                  b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>']
@@ -162,4 +162,4 @@ class ReceiptPdf:
         doc.heading('RECEIPT REMARKS');doc.paragraph(receipt.REMARKS)
         doc.heading('BAGGAGE POLICY');doc.paragraph(receipt.BAGGAGE);doc.paragraph(receipt.PIECES)
         doc.heading('Hand Luggage');doc.paragraph(receipt.HAND)
-        return doc.bytes()
+        return doc.to_bytes()

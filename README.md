@@ -5,8 +5,10 @@ airline reference. **Python is the backend language**: it searches flights,
 validates seats, calculates prices, reserves/cancels bookings, saves data, and
 generates electronic tickets. HTML, CSS and JavaScript provide the interface.
 
-This version uses **no Tkinter, SQLite, Flask, Node.js, or pip packages**. It needs
-only Python 3.9+ and a modern browser. Bookings are saved in ordinary JSON files.
+This version uses **no Tkinter, SQLite, Flask or Node.js**. It needs Python 3.9+
+and a modern browser. The project was developed and tested on this Mac using
+**Python 3.9.6**. Bookings are saved in ordinary JSON files. The application uses
+the standard library; systems missing time-zone data may also need `tzdata` (see below).
 The app runs locally on your computer and works offline after downloading it.
 
 Saved passenger bookings and generated tickets are excluded from this repository.
@@ -38,11 +40,23 @@ to stop it. Closing a browser tab does not stop Python. Confirmed bookings are
 already saved, so stopping and restarting the program preserves them.
 
 The older system Python that could not run Tkinter can run this browser version;
-it does not import Tkinter or need the special Codex runtime. No installation or
-package-download command is required.
+it does not import Tkinter or need the special Codex runtime. No extra package is normally needed on this Mac; other systems may need `tzdata`, as explained below.
 
 **Do not open `static/index.html` directly or use VS Code Live Server.** Those
 methods do not run the Python booking API. Start `main.py` and use its printed URL.
+
+### Time-zone data on other computers
+
+Python's `zoneinfo` reads the operating system's time-zone database. On Windows
+or a minimal system without that database, install the fallback data once:
+
+```sh
+python3 -m pip install tzdata
+```
+
+On Windows, `py -m pip install tzdata` can be used instead. This is only needed
+if the time-zone database is missing (for example, `ZoneInfoNotFoundError`).
+See the [official Python zoneinfo documentation](https://docs.python.org/3.9/library/zoneinfo.html#data-sources).
 
 ### Other startup options
 
@@ -96,7 +110,7 @@ name, a selected seat, and a successful fare quote are needed to enable Review.
 
 There are three fictional daily services in each direction between CGK (Jakarta),
 DPS (Bali), and SUB (Surabaya). Dates range from today through 365 days ahead.
-The app validates dates, not time-of-day departure cutoffs.
+The app checks both the date and the airport-local departure time. Flights are unavailable for booking at or after departure, including flights departing today.
 
 | Component | Price |
 |---|---|
@@ -115,7 +129,7 @@ DPS-to-SUB schedule.
 
 Both one-way and round-trip journeys support up to nine travellers per booking, including adults, children and lap infants. Accounts,
 live airline services, email delivery and actual payment processing are outside
-this version's scope. Cancelled records remain in history.
+this version's scope. Cancelled records remain in history. A booking can only be cancelled before its first flight departs; round trips cannot be cancelled once the outbound flight has departed.
 
 ## What each technology does
 
@@ -142,10 +156,15 @@ or changed in the browser cannot override the final booking price.
 | `booking_system.py` | Search, quotes, reservation/cancellation, references, ticket generation |
 | `storage.py` | JSON loading and safe replacement of booking data |
 | `passengers.py` | Passenger and TravelParty classes: counts, guardian links, seats and individual fares |
+| `airports.py` | Indonesian airport names, codes, time zones and schedule identifiers |
+| `airline_details.py` | Shared customer support phone and email |
+| `payments.py` | Fictional banks, payment choices and simulated transaction validation |
+| `receipt.py` | Shared ticket content and HTML/text receipts |
+| `receipt_pdf.py` | PDF ticket layout and PDF byte generation |
 | `static/index.html` | All UI screens and form structure |
 | `static/styles.css` | All visual styles, layouts and responsive rules |
 | `static/app.js` | UI events and requests to Python |
-| `static/assets/` | Original aircraft illustration and favicon |
+| `static/assets/` | Airline logos, destination photos, promotional banners and background video |
 | `tests/` | Business-rule and HTTP integration tests |
 
 The backend demonstrates functions, loops, conditionals, classes/methods, lists,
@@ -394,3 +413,11 @@ An explanation for the lecturer: "I made the booking collection and seat assignm
 Python's underscores support encapsulation, not encryption or customer authentication. This remains a local coursework simulation, with no login or booking-ownership checks.
 
 After editing Python files, stop the running server with Control+C in its terminal, then run `main.py` again to load the changes.
+
+### Departure-time checks
+
+Search hides departed flights. Quotes and reservations check again using the current time, so a quote cannot be used to book a flight after it has departed. Each airport's time zone is converted to UTC for comparison, and the exact departure instant is considered departed.
+
+Cancellation is blocked once the first flight departs, even if a return flight is still in the future. The cancelled status and refund are only saved when cancellation is permitted. Saved history and tickets remain viewable after departure.
+
+`booking_system.py` and `models.py` include a short plain-language comment above every method/function to support the project explanation.

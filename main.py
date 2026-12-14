@@ -11,6 +11,7 @@ from urllib.request import ProxyHandler, build_opener
 from booking_system import AirlineBookingSystem
 from server import create_server
 from storage import StorageError
+from airline_details import CONTACT
 
 
 ROOT = Path(__file__).resolve().parent
@@ -27,7 +28,7 @@ def airline_is_running(port):
         with opener.open(url, timeout=3) as response:
             config = json.loads(response.read(64_000).decode("utf-8"))
         return (isinstance(config, dict)
-                and config.get("contact", {}).get("email") == "shreyas.jingade@binus.ac.id"
+                and config.get("contact", {}).get("email") == CONTACT["email"]
                 and "CGK" in config.get("airports", {})
                 and "binus_finance" in config.get("payment_banks", {}))
     except (OSError, ValueError, TypeError, AttributeError):

@@ -48,3 +48,12 @@ class LauncherTests(unittest.TestCase):
         with patch('main.webbrowser.open',return_value=False), patch('sys.stdout',output):
             main.open_website('http://127.0.0.1:8765/',False)
         self.assertIn('Open this link in your browser:',output.getvalue())
+
+    def test_probe_reads_support_email_from_shared_configuration(self):
+        config={'contact':{'email':'new-support@example.test'},'airports':{'CGK':'Jakarta'},
+                'payment_banks':{'binus_finance':'BINUS Finance'}}
+        response=MagicMock()
+        response.__enter__.return_value.read.return_value=json.dumps(config).encode()
+        with patch.dict(main.CONTACT,{'email':'new-support@example.test'}), patch('main.build_opener') as opener:
+            opener.return_value.open.return_value=response
+            self.assertTrue(main.airline_is_running(8765))

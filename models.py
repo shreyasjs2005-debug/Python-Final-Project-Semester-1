@@ -47,11 +47,13 @@ FARE_PRODUCTS = {
 
 
 
+# Display an integer price as Indonesian rupiah.
 def money(amount):
     """Format a whole-rupiah amount for display."""
     return "Rp {:,}".format(amount).replace(",", ".")
 
 
+# Check that the travel date is valid and within the booking range.
 def validate_travel_date(value):
     try:
         travel_date = date.fromisoformat(value)
@@ -78,17 +80,20 @@ class Flight:
     # Explicit calendar-day offset for new schedules; legacy flights infer it.
     arrival_day_offset: Optional[int] = None
 
+    # Read the baggage and refund rules for this fare.
     def product(self):
         if self.fare_family not in FARE_PRODUCTS:
             raise ValueError("Choose a valid fare family.")
         return dict(FARE_PRODUCTS[self.fare_family])
 
+    # List the seats allowed in the selected cabin.
     def cabin_seats(self):
         if self.fare_family == "standard":
             return SEATS
         business = self.product()["cabin"] == "Business"
         return tuple(seat for seat in SEATS if (int(seat[:-1]) <= 2) == business)
 
+    # Create a new flight using the chosen fare and its price.
     def with_fare(self, family):
         if not isinstance(family, str) or family not in FARE_PRODUCTS:
             raise ValueError("Choose a valid fare family.")
@@ -96,9 +101,11 @@ class Flight:
             raise ValueError("Select a fare from the original flight schedule.")
         return replace(self, fare_family=family, base_fare=self.base_fare * FARE_PRODUCTS[family]["percent"] // 100)
 
+    # Return a separate dictionary that can be saved as JSON.
     def to_dict(self):
         return asdict(self)
 
+    # Read or calculate the seat charge.
     def seat_fee(self, seat):
         if seat not in self.cabin_seats():
             raise ValueError("Choose an available seat in your selected cabin.")
@@ -109,10 +116,22 @@ class Flight:
             35_000 if seat[-1] in "AF" else 0
         )
 
+    # Combine the departure date, time and airport time zone.
     def departure_moment(self):
         local = datetime.fromisoformat(self.travel_date + "T" + self.departure)
         return local.replace(tzinfo=ZoneInfo(AIRPORT_DETAILS[self.origin]["timezone"]))
 
+    # Check whether the departure time has already been reached.
+    def has_departed(self):
+        """Use aware UTC times, so every Indonesian airport follows its local time."""
+        return self.departure_moment().astimezone(timezone.utc) <= datetime.now(timezone.utc)
+
+    # Stop a quote or booking when the flight has already departed.
+    def check_not_departed(self):
+        if self.has_departed():
+            raise ValueError("This flight has already departed. Choose a later flight.")
+
+    # Work out the local arrival date and time, including the next day.
     def arrival_moment(self):
         local = datetime.fromisoformat(self.travel_date + "T" + self.arrival)
         if self.arrival_day_offset is not None:
@@ -123,6 +142,7 @@ class Flight:
         return arrival
 
 
+# Build the fictional flight schedule for the requested date.
 def flights_on(travel_date):
     """Generate three fictional daily departures per route; no internet connection is needed."""
     validate_travel_date(travel_date)
@@ -166,6 +186,7 @@ class Booking:
     silently change the saved booking.
     """
 
+    # Set up this object and load its starting data.
     def __init__(self, reference, passenger, flight, seat, baggage_kg, base_fare,
                  seat_fee, baggage_fee, total, status, created_at,
                  return_flight=None, return_seat=None, refund_amount=None,
@@ -188,70 +209,87 @@ class Booking:
         self.__payment = deepcopy(payment)
 
     # A property lets other classes read a value, but supplies no setter.
+    # Read the reference without allowing direct assignment.
     @property
     def reference(self):
         return self.__reference
 
+    # Read the passenger without allowing direct assignment.
     @property
     def passenger(self):
         return self.__passenger
 
+    # Read the flight without allowing direct assignment.
     @property
     def flight(self):
         return deepcopy(self.__flight)
 
+    # Read the seat without allowing direct assignment.
     @property
     def seat(self):
         return self.__seat
 
+    # Read the baggage kg without allowing direct assignment.
     @property
     def baggage_kg(self):
         return self.__baggage_kg
 
+    # Read the base fare without allowing direct assignment.
     @property
     def base_fare(self):
         return self.__base_fare
 
+    # Read or calculate the seat charge.
     @property
     def seat_fee(self):
         return self.__seat_fee
 
+    # Read the baggage fee without allowing direct assignment.
     @property
     def baggage_fee(self):
         return self.__baggage_fee
 
+    # Read the total without allowing direct assignment.
     @property
     def total(self):
         return self.__total
 
+    # Read the status without allowing direct assignment.
     @property
     def status(self):
         return self.__status
 
+    # Read the created at without allowing direct assignment.
     @property
     def created_at(self):
         return self.__created_at
 
+    # Read the return flight without allowing direct assignment.
     @property
     def return_flight(self):
         return deepcopy(self.__return_flight)
 
+    # Read the return seat without allowing direct assignment.
     @property
     def return_seat(self):
         return self.__return_seat
 
+    # Read the refund amount without allowing direct assignment.
     @property
     def refund_amount(self):
         return self.__refund_amount
 
+    # Read the passengers without allowing direct assignment.
     @property
     def passengers(self):
         return deepcopy(self.__passengers)
 
+    # Read the payment without allowing direct assignment.
     @property
     def payment(self):
         return deepcopy(self.__payment)
 
+    # Return a separate dictionary that can be saved as JSON.
     def to_dict(self):
         """Keep the original JSON keys; never expose private attribute names."""
         return {
@@ -273,6 +311,7 @@ class Booking:
             "payment": self.payment,
         }
 
+    # Make a cancelled copy without changing the saved booking yet.
     def cancelled_copy(self):
         """Create a cancellation record; the system saves it before replacing us."""
         if self.__status == "CANCELLED":
@@ -282,10 +321,12 @@ class Booking:
         details["refund_amount"] = self.cancellation_refund()
         return Booking(**details)
 
+    # Calculate the refund allowed by each booked fare.
     def cancellation_refund(self):
         return sum(leg["total"] * Flight(**leg["flight"]).product()["refund_percent"] // 100
                    for leg in self.legs())
 
+    # Describe the outbound and optional return flight with their prices and seats.
     def legs(self):
         """Return the dated flight, seat and fare for each part of the journey."""
         if self.passengers is not None:
