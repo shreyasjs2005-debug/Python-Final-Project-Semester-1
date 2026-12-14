@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SkyAir BINUS — a Python-powered airline booking project.">
+  <title>SkyAir BINUS | A little closer to somewhere new</title>
+  <link rel="icon" href="/assets/skyair-binus-logo.png" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M12 2c-.75 0-1.25.8-1.25 1.8V9L3 14v2l7.75-2.2V19L8.5 20.8V22l3.5-1 3.5 1v-1.2L13.25 19v-5.2L21 16v-2l-7.75-5V3.8C13.25 2.8 12.75 2 12 2Z"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M9 11v6m6-6v6"/></symbol>
+    <symbol id="i-seat" viewBox="0 0 24 24"><path d="M7 4v10a3 3 0 0 0 3 3h8M5 7v8a5 5 0 0 0 5 5h8M9 17v4m9-4v4M8 12h8a2 2 0 0 1 2 2v3"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 6v3m0 2v2m0 2v3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <button class="brand" data-nav="home" aria-label="SkyAir BINUS home"><img class="brand-logo" src="/assets/skyair-binus-logo.png" alt="SkyAir BINUS" width="1774" height="887"></button>
+      <nav aria-label="Main navigation">
+        <button class="nav-link is-active" data-nav="home">Book a flight</button>
+        <button class="nav-link" data-nav="trips">My trips</button>
+        <button class="nav-link" data-nav="help">Help & information</button>
+      </nav>
+      <span class="locale">INDONESIA <span>•</span> IDR</span>
+    </div>
+  </header>
+  <div id="notice" class="notice" role="alert" hidden><span id="notice-text"></span><button id="dismiss-notice" aria-label="Dismiss message">×</button></div>
+
+  <main id="main" tabindex="-1">
+    <section id="view-home" class="view">
+      <div class="hero">
+        <video id="hero-video" class="hero-video" autoplay muted loop playsinline preload="metadata" poster="/assets/sunset.avif" aria-hidden="true" tabindex="-1"><source src="/assets/indonesia-intro.mp4" type="video/mp4"></video>
+        <button type="button" id="hero-video-toggle" class="hero-video-toggle" aria-label="Pause background video">Pause video</button>
+        <div class="hero-inner page-width">
+          <div class="hero-copy"><span class="eyebrow">A LITTLE CLOSER TO SOMEWHERE NEW</span><h1>Cheerful journey starts</h1><p>A new view</p></div>
+          <div class="hero-art" aria-hidden="true"><div class="sun-disc"></div><div class="cloud cloud-one"></div><div class="cloud cloud-two"></div><span class="art-tag tag-departure">CGK <small>JAKARTA</small></span><img src="/assets/aircraft.svg" alt="" width="680" height="360"><span class="art-tag tag-arrival">DPS <small>BALI</small></span><span class="art-caption">A new perspective is closer than you think.</span></div>
+        </div>
+      </div>
+      <div class="page-width home-content">
+        <section class="search-card" aria-labelledby="search-heading">
+          <div class="booking-tabs"><span class="booking-tab"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plane"/></svg><span id="search-heading">Book a flight</span></span><span class="booking-tab-note">Your next chapter starts here.</span></div>
+          <form id="search-form" class="search-form">
+            <div class="trip-options"><fieldset class="trip-type"><legend class="sr-only">Trip type</legend><label><input type="radio" name="trip-type" value="one_way" checked>One way</label><label><input type="radio" name="trip-type" value="round_trip">Round trip</label></fieldset><button class="trip-meta passenger-picker-button" id="passenger-picker" type="button" aria-haspopup="dialog"><svg class="icon"><use href="#i-person"/></svg><span id="passenger-summary">1 adult · Economy</span><span aria-hidden="true">⌄</span></button><span class="currency-tag">Rp IDR</span></div>
+            <div class="search-fields">
+              <div class="airport-field"><label for="origin-search">From</label><select id="origin" name="origin" required hidden aria-hidden="true" tabindex="-1"></select><input id="origin-search" type="text" role="combobox" aria-label="Departure airport" aria-autocomplete="list" aria-expanded="false" aria-controls="origin-options" autocomplete="off" spellcheck="false" placeholder="Search city, airport or code"><div id="origin-options" class="airport-options" role="listbox" aria-label="Departure airport options" hidden></div><span class="field-hint">Departure city / airport</span></div>
+              <button type="button" id="swap-airports" class="swap-button" aria-label="Swap departure and destination"><svg class="icon"><use href="#i-swap"/></svg></button>
+              <div class="airport-field destination-field"><label for="destination-search">To</label><select id="destination" name="destination" required hidden aria-hidden="true" tabindex="-1"></select><input id="destination-search" type="text" role="combobox" aria-label="Destination airport" aria-autocomplete="list" aria-expanded="false" aria-controls="destination-options" autocomplete="off" spellcheck="false" placeholder="Search city, airport or code"><div id="destination-options" class="airport-options" role="listbox" aria-label="Destination airport options" hidden></div><span class="field-hint">Find your next destination</span></div>
+              <div class="date-field"><label for="departure">Departure</label><input id="departure" type="date" name="date" required><span class="field-hint" id="departure-weekday">Choose your travel date</span></div><div class="date-field return-date-field" id="return-date-field" hidden><label for="return-date">Return</label><input id="return-date" type="date" name="return_date" disabled><span class="field-hint" id="return-weekday">Choose your return date</span></div>
+            </div>
+            <div class="search-bottom"><span class="search-assurance"><svg class="icon"><use href="#i-check"/></svg>Clear fares. Your choice of seat. A simpler journey.</span><button id="search-button" type="submit" class="button primary">Search flights</button></div>
+          </form>
+        </section>
+        <section class="promotions" aria-labelledby="promotions-heading">
+          <div class="promo-heading-row"><h2 id="promotions-heading">Best Offers for Your Journey</h2><button type="button" id="promo-pause" class="text-button" aria-label="Pause offer slideshow">Pause slideshow</button></div>
+          <div class="promo-window" id="promo-carousel" role="region" aria-roledescription="carousel" aria-label="Travel offers">
+            <div class="promo-track" id="promo-track">
+              <div class="promo-slide" role="group" aria-roledescription="slide" aria-label="1 of 3: EV bank deals"><img src="/assets/promo-ev-bank.png" width="2300" height="1000" alt="EV bank: Save up to Rp 2,000,000 every Saturday with EV bank Debit. Book 1 October–31 December 2026; travel until 30 June 2027. Promo code: EV deals."></div>
+              <div class="promo-slide" role="group" aria-roledescription="slide" aria-label="2 of 3: BINUS Finance year end deals" aria-hidden="true" inert><img src="/assets/promo-binus-finance.png" width="2300" height="1000" alt="Year End Deals: Save up to Rp 600,000 every Saturday and Sunday for BINUS Finance and SkyAir BINUS co-brand credit cardholders. Book 1 November–31 December 2026; travel until 30 June 2027. Code Promo: BINUSCOBRAND."></div>
+              <div class="promo-slide" role="group" aria-roledescription="slide" aria-label="3 of 3: SkyAir BINUS luxury transfers" aria-hidden="true" inert><img src="/assets/promo-binus-ev.png" width="2300" height="1000" alt="SkyAir BINUS and BINUS EV: Timeless Luxury. Begins before take-off, continues after landing. Complimentary airport transfers with BINUS EV Hybrid to or from Soekarno–Hatta International Airport. Terms and conditions apply."></div>
+            </div>
+          </div>
+          <div class="promo-controls"><button type="button" class="promo-arrow" id="promo-prev" aria-label="Previous offer">←</button><div class="promo-dots" role="group" aria-label="Choose offer"><button type="button" data-promo="0" aria-label="EV bank deals" aria-current="true"></button><button type="button" data-promo="1" aria-label="BINUS Finance year end deals"></button><button type="button" data-promo="2" aria-label="SkyAir BINUS luxury transfers"></button></div><button type="button" class="promo-arrow" id="promo-next" aria-label="Next offer">→</button></div>
+        </section>
+        <section class="destinations" aria-labelledby="destinations-heading"><div class="section-title-row"><div><span class="eyebrow">A CHANGE OF SCENERY</span><h2 id="destinations-heading">Where will you go next?</h2></div><span class="muted">Eleven Indonesian airports. So many reasons to go.</span></div><div class="destination-grid">
+          <button class="destination-card bali" data-route="DPS"><img class="destination-photo" src="/assets/destination-bali.jpg" alt="Lakeside temple in Bali" width="1000" height="600" loading="lazy"><span class="destination-info"><span><strong>Bali</strong><small>A little island time</small></span><span class="airport-code">DPS</span></span></button>
+          <button class="destination-card raja-ampat" data-route="SOQ"><img class="destination-photo" src="/assets/destination-raja-ampat.jpg" alt="Green islands and turquoise lagoons in Raja Ampat" width="1000" height="600" loading="lazy"><span class="destination-info"><span><strong>Raja Ampat</strong><small>Island escapes via Sorong airport</small></span><span class="airport-code">SOQ</span></span></button>
+          <button class="destination-card surabaya" data-route="SUB"><img class="destination-photo" src="/assets/destination-surabaya.jpg" alt="Suramadu Bridge illuminated at night in Surabaya" width="1000" height="600" loading="lazy"><span class="destination-info"><span><strong>Surabaya</strong><small>Culture, colour, and good company</small></span><span class="airport-code">SUB</span></span></button>
+        </div></section>
+      </div>
+    </section>
+
+    <section id="view-results" class="view page-width flow-page" hidden>
+      <ol class="steps" aria-label="Booking progress"><li class="current" aria-current="step">Flight</li><li>Passengers</li><li>Seat & Extras</li><li>Summary</li></ol>
+      <div class="search-summary-bar"><div class="search-summary-copy"><h1 id="results-title"></h1><p id="results-subtitle" class="muted"></p><span id="results-passengers" class="sr-only"></span></div><button class="button secondary change-search-button" id="change-search"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 5l5 5M4 20l5-1 11-11-4-4L5 15l-1 5zM13 20h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Change Search</button></div>
+      <label class="results-cabin-filter" for="results-cabin">Show cabin <select id="results-cabin"><option value="all">Both cabins</option><option value="Economy">Economy</option><option value="Business">Business</option></select></label>
+      <div id="flight-results" aria-live="polite"></div><div id="return-flight-section" hidden><h2 class="return-section-heading">Choose your return flight</h2><p class="muted" id="return-results-caption"></p><div id="return-flight-results" aria-live="polite"></div></div><div id="flight-selection-summary" class="panel flight-selection-summary" hidden></div>
+      <div class="info-banner"><svg class="icon"><use href="#i-seat"/></svg><div><strong>Make it your kind of journey.</strong><p>Choose your preferred seat and baggage next. You'll see the full price before confirming.</p></div></div>
+    </section>
+
+    <section id="view-seats" class="view page-width flow-page" hidden>
+      <ol class="steps" aria-label="Booking progress"><li class="complete">Flight</li><li class="current" aria-current="step">Passengers</li><li>Seat & Extras</li><li>Summary</li></ol>
+      <div class="journey-summary-slot"></div>
+      <button class="text-button" id="back-to-results">Back to flights</button>
+      <div class="flow-title"><div><span class="eyebrow">MAKE YOURSELF AT HOME</span><h1 id="passenger-stage-title">Who’s travelling?</h1><p class="muted" id="seat-flight-caption"></p></div></div>
+      <div class="booking-layout">
+        <section class="panel seat-panel" aria-labelledby="seat-heading"><div class="panel-heading"><div><h2 id="seat-heading">Choose your seat</h2><p class="muted" id="seat-instructions">Select an available seat for each adult and child.</p></div><span class="soft-badge" id="seat-count"></span></div>
+          <div class="leg-tabs" id="leg-tabs" role="group" aria-label="Choose flight seat map" hidden><button type="button" data-seat-leg="outbound" class="leg-tab is-active">Outbound seat</button><button type="button" data-seat-leg="return" class="leg-tab">Return seat</button></div><label class="seat-passenger-label" for="seat-passenger">Choose a seat for</label><select id="seat-passenger" class="seat-passenger-picker"></select><div class="aircraft-cabin"><div class="cockpit" aria-hidden="true"><span></span><span></span></div><span class="cabin-label">FRONT OF AIRCRAFT</span><div class="column-labels" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span class="aisle"></span><span>D</span><span>E</span><span>F</span></div><div id="seat-map" class="seat-map" role="group" aria-label="Select an aircraft seat"></div><span class="cabin-tail" aria-hidden="true">REAR OF AIRCRAFT</span></div>
+          <div class="seat-legend"><span><i class="legend-available"></i>Available</span><span><i class="legend-selected"></i>Selected</span><span><i class="legend-booked"></i>Booked</span></div>
+          <p class="seat-note" id="seat-note">Window seats A/F: +Rp 35.000 · Front rows 1–2: +Rp 75.000.<br>Seat supplements are added together.</p>
+        </section>
+        <aside class="panel passenger-panel" aria-labelledby="passenger-heading"><h2 id="passenger-heading">Passenger & fare</h2><p class="muted" id="passenger-panel-caption">Your passengers, together.</p><button type="button" class="text-button edit-passenger-names" id="edit-passenger-names" hidden>Edit passenger details</button><form id="passenger-form"><div id="passenger-fields"></div><button type="button" id="continue-passengers" class="button primary full-width" disabled>Continue to seats & extras</button><div id="seat-extras-form" hidden><label for="baggage">Checked baggage</label><select id="baggage"><option value="0">No extra baggage</option><option value="15">Extra 15 kg — Rp 100.000</option><option value="25">Extra 25 kg — Rp 175.000</option></select><div class="selected-seat"><svg class="icon"><use href="#i-seat"/></svg><span id="selected-seat-label">No seat selected</span></div><dl class="fare-breakdown"><div><dt>Base fare</dt><dd id="fare-base">—</dd></div><div><dt>Seat selection</dt><dd id="fare-seat">—</dd></div><div><dt>Checked baggage</dt><dd id="fare-baggage">—</dd></div></dl><div class="total-fare"><span>TOTAL FARE</span><strong id="fare-total">Select a seat</strong></div><button type="submit" class="button primary full-width" id="review-button" disabled>Review booking</button><p class="payment-note">Simulated payment. No money collected.</p></div></form></aside>
+      </div>
+    </section>
+
+    <section id="view-review" class="view page-width flow-page" hidden>
+      <ol class="steps" aria-label="Booking progress"><li class="complete">Flight</li><li class="complete">Passengers</li><li class="complete">Seat & Extras</li><li class="current" aria-current="step">Summary</li></ol>
+      <div class="journey-summary-slot"></div>
+      <button class="text-button" id="edit-details">Edit passenger or seat</button><div class="flow-title"><div><span class="eyebrow">YOU'RE ALMOST THERE</span><h1>One last look before take-off.</h1><p class="muted">Please check your details before confirming your booking.</p></div></div>
+      <div class="review-layout"><section class="panel" id="review-details" aria-label="Booking details"></section><aside class="panel review-fare" id="review-fare" aria-label="Final price"></aside></div>
+      <div class="info-banner"><svg class="icon"><use href="#i-check"/></svg><div><strong>A simple, simulated checkout.</strong><p>No payment details are needed. This is a fictional airline booking project.</p></div></div>
+    </section>
+
+    <section id="view-trips" class="view page-width flow-page" hidden>
+      <div class="flow-title"><div><span class="eyebrow">YOUR PLANS, IN ONE PLACE</span><h1>Your next journey. And the last.</h1><p class="muted">Find your tickets, download a copy, or manage a change of plans.</p></div></div>
+      <form class="panel lookup-form" id="lookup-form"><label for="booking-reference">Find by booking reference</label><input id="booking-reference" placeholder="e.g. A1B2C3D4" maxlength="32" required autocomplete="off"><button class="button primary" type="submit">Find booking</button><button class="button secondary" type="button" id="refresh-trips">Refresh list</button></form>
+      <div id="bookings-list" aria-live="polite"></div>
+    </section>
+
+    <section id="view-ticket" class="view page-width flow-page" hidden><button class="text-button" id="ticket-back">My trips</button><div class="flow-title"><div><span class="eyebrow">KEEP YOUR NEXT CHAPTER CLOSE</span><h1 id="ticket-heading">Your electronic ticket</h1><p class="muted" id="ticket-subtitle">Everything you need, in one place.</p></div></div><div id="ticket-content"></div></section>
+
+    <section id="view-help" class="view page-width flow-page" hidden><div class="flow-title"><div><span class="eyebrow">A LITTLE HELP ALONG THE WAY</span><h1>Good to know before you go.</h1><p class="muted">Simple answers for a simpler journey.</p></div></div><div class="help-grid">
+      <details class="panel" open><summary>How do I book a flight?</summary><p>Choose your departure, destination and date. Choose your adult, child and infant counts and cabin. Select your flight(s), enter every traveller’s name, choose a seat for each adult and child on each flight, and review the combined total. On Summary, choose a fictional bank and debit card, credit card or net banking. Your booking and simulated payment are saved only when you confirm.</p></details>
+      <details class="panel"><summary>How is my fare calculated?</summary><p>Choose Eco Comfort or a Business fare. Seat selection is included. Eco Comfort includes 1 × 23 kg; Business includes 2 × 32 kg. Additional baggage costs Rp 100.000 for 15 kg or Rp 175.000 for 25 kg, per flight. Prices are calculated by Python. Children pay the full displayed fare; lap infants pay 10%, with no separate seat or checked baggage. At least one adult is required; each infant needs a different adult. No separate tax is added.</p></details>
+      <details class="panel"><summary>Can I cancel a booking?</summary><p>Open My trips, view your ticket, and choose Cancel booking. Confirm the cancellation to release all seats in your journey. Eco Comfort and Business Comfort refund 75% of the fare and supplements; Business Promo and Business Affordable are non-refundable. Older Standard bookings retain their original full-refund rule. Cancelled bookings remain in your history.</p></details>
+      <details class="panel"><summary>Are flights and payments real?</summary><p>No. SkyAir BINUS is a fictional coursework application. All flights, prices, payments and refunds are simulated. Use fictional passenger names for demonstrations.</p></details>
+      <details class="panel"><summary>Will my bookings still be here tomorrow?</summary><p>Yes. Python saves confirmed changes to a JSON file on your computer. Restart the Python server, then open My trips. This version uses no SQLite database.</p></details>
+      <details class="panel"><summary>What trips can I book?</summary><p>One-way or round-trip flights for up to nine travellers (at least one adult) across the 11 Indonesian airports in our searchable destination list, from today through 365 days ahead. There are three fictional daily departures per route, with Economy and Business fares. All schedules and fares are fictional. Times are local to each airport, across Indonesia’s three time zones.</p></details>
+      <details class="panel"><summary>How can I contact SkyAir BINUS?</summary><p>Phone: <a data-contact-phone href="tel:+6288211672036">+62 88211672036</a><br>Email: <a data-contact-email href="mailto:shreyas.jingade@binus.ac.id">shreyas.jingade@binus.ac.id</a></p></details>
+    </div></section>
+  </main>
+  <footer class="site-footer page-width"><div class="footer-brand"><img class="footer-logo" src="/assets/skyair-binus-logo.png" alt="SkyAir BINUS" width="1774" height="887"></div><p>A Python project. A world of possibility.<br><span>Fictional flights · Simulated payments · Not valid for travel</span></p><address class="footer-contact"><strong>Customer support</strong><a data-contact-phone href="tel:+6288211672036">+62 88211672036</a><a data-contact-email href="mailto:shreyas.jingade@binus.ac.id">shreyas.jingade@binus.ac.id</a></address><button class="text-button" data-nav="help">Help & information</button></footer>
+  <dialog id="passengers-dialog" class="passengers-dialog" aria-labelledby="passengers-dialog-title">
+    <div class="passengers-dialog-heading"><h2 id="passengers-dialog-title">Passengers and cabin</h2><form method="dialog"><button class="fare-close" aria-label="Close passenger selector">×</button></form></div>
+    <div class="passenger-picker-layout"><section aria-labelledby="passenger-counts-heading"><h3 id="passenger-counts-heading">Select your passengers</h3>
+      <div class="passenger-counter"><div><strong>Adults</strong><small>Ages 12 years and above</small></div><div class="counter-controls"><button type="button" data-passenger-kind="adults" data-step="-1" aria-label="Remove adult">−</button><output id="count-adults" aria-live="polite">1</output><button type="button" data-passenger-kind="adults" data-step="1" aria-label="Add adult">+</button></div></div>
+      <div class="passenger-counter"><div><strong>Children</strong><small>Ages 2–11 years</small></div><div class="counter-controls"><button type="button" data-passenger-kind="children" data-step="-1" aria-label="Remove child">−</button><output id="count-children" aria-live="polite">0</output><button type="button" data-passenger-kind="children" data-step="1" aria-label="Add child">+</button></div></div>
+      <div class="passenger-counter"><div><strong>Infants</strong><small>Under 2 years · On an adult’s lap</small></div><div class="counter-controls"><button type="button" data-passenger-kind="infants" data-step="-1" aria-label="Remove infant">−</button><output id="count-infants" aria-live="polite">0</output><button type="button" data-passenger-kind="infants" data-step="1" aria-label="Add infant">+</button></div></div>
+      <p id="passenger-counter-note" class="muted"></p>
+    </section><fieldset class="cabin-preference"><legend>Select cabin class</legend><label><span>Economy Class</span><input type="radio" name="cabin-preference" value="Economy" checked></label><label><span>Business Class</span><input type="radio" name="cabin-preference" value="Business"></label><p>Adults and children pay the displayed fare. Lap infants pay 10%, with no separate seat or baggage allowance. Maximum 9 travellers.</p></fieldset></div>
+    <div class="passenger-picker-actions"><button type="button" id="reset-passengers" class="text-button">Reset</button><button type="button" id="apply-passengers" class="button primary">Continue</button></div>
+  </dialog>
+  <dialog id="fare-details-dialog" class="fare-details-dialog" aria-labelledby="fare-details-title"><header class="fare-dialog-header"><h2 id="fare-details-title"></h2><form method="dialog"><button class="fare-close" aria-label="Close fare details">×</button></form></header><div id="fare-details-content"></div></dialog>
+  <dialog id="confirm-dialog"><form method="dialog"><span class="eyebrow" id="dialog-eyebrow">PLEASE CONFIRM</span><h2 id="dialog-title"></h2><p id="dialog-description"></p><div class="dialog-actions"><button class="button secondary" value="cancel" id="dialog-cancel">Go back</button><button class="button primary" value="confirm" id="dialog-confirm">Confirm</button></div></form></dialog>
+  <noscript><div class="notice">Enable JavaScript to use the booking interface. Python must be running in the terminal.</div></noscript>
+</body>
+</html>

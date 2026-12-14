@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+data/
+tickets/
+.DS_Store
+work/
+outputs/
+output/
+tmp/
+.vscode/
+.env
+.env.*
